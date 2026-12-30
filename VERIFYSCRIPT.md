@@ -3,7 +3,7 @@
 This branch adds [VerifyScript](https://verifyscript.org) contracts to chroma.js. Run them from the repository root:
 
 ```sh
-npx verifyscript@0.0.22 check --isolated src/generator/average.js src/generator/bezier.js src/generator/blend.js src/generator/cubehelix.js src/generator/random.js src/generator/scale.js src/interpolator/_hsx.js src/io/cmyk/cmyk2rgb.js src/io/cmyk/rgb2cmyk.js src/io/css/css2rgb.js src/io/hcg/hcg2rgb.js src/io/hcg/rgb2hcg.js src/io/hex/hex2rgb.js src/io/hex/rgb2hex.js src/io/hsl/hsl2rgb.js src/io/hsl/rgb2hsl.js src/io/hsv/hsv2rgb.js src/io/hsv/rgb2hsv.js src/io/lab/lab2rgb.js src/io/lab/rgb2lab.js src/io/lch/lab2lch.js src/io/lch/lch2lab.js src/io/num/num2rgb.js src/io/num/rgb2num.js src/io/temp/temperature2rgb.js src/ops/luminance.js src/utils/analyze.js src/utils/contrast.js src/utils/contrastAPCA.js src/utils/delta-e.js src/utils/index.js src/utils/limit.js
+pnpm verify
 ```
 
 The check verifies 62 functions without a diagnostic. It takes several minutes. The contracts cover

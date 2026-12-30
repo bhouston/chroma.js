@@ -62,7 +62,9 @@
     "test:update": "vitest -u",
     "lint": "prettier --check index.js index.umd.js index.umd.light.js src *.config.js test && eslint index.js index.umd.js index.umd.light.js src",
     "format": "prettier --write index.js index.umd.js index.umd.light.js src *.config.js test",
-    "prepare": "husky"
+    "prepare": "husky",
+    "verify": "vsc",
+    "vsc": "vsc"
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.28.5",
@@ -80,6 +82,7 @@
     "prettier": "^3.7.1",
     "rollup": "^4.53.3",
     "rollup-plugin-license": "^3.6.0",
+    "verifyscript": "0.0.24",
     "vitest": "^4.0.14"
   },
   "publishConfig": {
