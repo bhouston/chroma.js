@@ -21,6 +21,10 @@ const lab2rgb = (...args) => {
  * @param {number} kE
  * @param {number} kK
  * @returns {number}
+ * @requires 0 < kE && kE < 1 && 1 <= kK && kK <= 1000
+ * @requires -10 <= f && f <= 10
+ * @ensures white: implies(f === 1, result === 1)
+ * @ensures dark: implies(f === 0, result < 0)
  */
 const cubeOrLinear = (f, kE, kK) => {
     const f3 = f * f * f;
@@ -50,6 +54,11 @@ const lab2xyz = (L, a, b) => {
  *
  * @param {number} linear
  * @returns {number}
+ * @requires -1000 <= linear && linear <= 1000
+ * @ensures dark1: implies(0 <= linear && linear <= 0.0031308, result >= 0)
+ * @ensures dark2: implies(-0.0031308 <= linear && linear <= 0, result <= 0)
+ * @ensures black: implies(linear === 0, result === 0)
+ * @ensures slope: implies(linear === 0.0025, 0.0322 < result && result < 0.0324)
  */
 const compand = (linear) => {
     /* sRGB */

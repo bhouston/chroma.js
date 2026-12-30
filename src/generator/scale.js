@@ -12,10 +12,18 @@ const { pow } = Math;
  * @param {readonly number[]} classes ascending class breaks
  * @param {number} value
  * @returns {int}
+ * @requires classes.length >= 1 && !Number.isNaN(value)
+ * @ensures -1 <= result && result <= classes.length - 2
+ * @ensures lower: implies(result >= 0, value >= classes[result])
+ * @ensures upper: implies(result < classes.length - 2, !(value >= classes[result + 1]))
  */
 const classIndex = (classes, value) => {
     const n = classes.length - 1;
     let i = 0;
+    /**
+     * @invariant 0 <= i && i <= n
+     * @invariant i === 0 || value >= classes[i - 1]
+     */
     while (i < n && value >= classes[i]) {
         i++;
     }
@@ -29,6 +37,9 @@ const classIndex = (classes, value) => {
  * @param {readonly number[]} breaks from 0 to 1
  * @param {readonly number[]} out
  * @returns {number}
+ * @requires breaks.length >= 2 && out.length === breaks.length
+ * @requires breaks[0] === 0 && !Number.isNaN(t)
+ * @ensures ends: implies(t <= 0 || t >= 1, result === t)
  */
 const mapToBreaks = (t, breaks, out) => {
     if (t <= 0 || t >= 1) return t;
@@ -44,9 +55,15 @@ const mapToBreaks = (t, breaks, out) => {
  * @param {number} left
  * @param {number} right
  * @returns {number}
+ * @requires 0 <= t && t <= 1
+ * @requires -1 <= left && left <= 1 && -1 <= right && right <= 1
+ * @ensures inRange: 0 <= result && result <= 1
+ * @ensures start: implies(t === 0 && left >= 0, result === left)
+ * @ensures none: implies(left === 0 && right === 0, result === t)
  */
 const pad = (t, left, right) => {
     const moved = left + t * (1 - left - right);
+    /** @assert !Number.isNaN(moved) */
     return Math.min(Math.max(0, moved), 1);
 };
 
@@ -438,6 +455,9 @@ export default function (colors) {
  * @param {int} right
  * @param {boolean} inclusive
  * @returns {int[]}
+ * @requires -1000000 <= left && left <= 1000000 && -1000000 <= right && right <= 1000000
+ * @ensures count: result.length === Math.abs(right - left) + (inclusive ? 1 : 0)
+ * @ensures first: implies(result.length > 0, result[0] === left)
  */
 function __range__(left, right, inclusive) {
     /** @type {int[]} */
@@ -445,8 +465,21 @@ function __range__(left, right, inclusive) {
     let ascending = left < right;
     let end = !inclusive ? right : ascending ? right + 1 : right - 1;
     if (ascending) {
+        /**
+         * @invariant left <= i
+         * @invariant i <= end
+         * @invariant range.length === i - left
+         * @invariant implies(range.length > 0, range[0] === left)
+         */
         for (let i = left; i < end; i++) range.push(i);
     } else {
+        /**
+         * @invariant end <= i
+         * @invariant i <= left
+         * @invariant range.length === left - i
+         * @invariant implies(range.length > 0, range[0] === left)
+         * @decreases i - end
+         */
         for (let i = left; i > end; i--) range.push(i);
     }
     return range;

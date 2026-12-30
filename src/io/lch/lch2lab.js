@@ -7,6 +7,9 @@ import { unpack } from '../../utils/index.js';
  * @param {number} c
  * @param {number} h
  * @returns {readonly number[]}
+ * @requires 0 <= c && c <= 1000 && -10000 <= h && h <= 10000
+ * @ensures result.length === 3 && Object.is(result[0], l)
+ * @ensures gray: implies(c === 0, result[1] === 0 && result[2] === 0)
  */
 const polarToLab = (l, c, h) => {
     h = h * (Math.PI / 180);

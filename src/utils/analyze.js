@@ -39,6 +39,10 @@ export function analyze(data, key = null) {
  * @param {number} a
  * @param {number} b
  * @returns {number}
+ * @requires Number.isFinite(a) && Number.isFinite(b)
+ * @ensures implies(a < b, result < 0)
+ * @ensures implies(a > b, result > 0)
+ * @ensures implies(a === b, result === 0)
  */
 const ascending = (a, b) => a - b;
 
@@ -50,10 +54,18 @@ const ascending = (a, b) => a - b;
  * @param {int} num
  * @param {number} value
  * @returns {int}
+ * @requires 1 <= num && num <= centroids.length
+ * @ensures -1 <= result && result < num
  */
 const closestCentroid = (centroids, num, value) => {
     let mindist = Number.MAX_VALUE;
     let best = -1;
+    /**
+     * @invariant 0 <= j
+     * @invariant j <= num
+     * @invariant -1 <= best
+     * @invariant best < j
+     */
     for (let j = 0; j < num; j++) {
         const dist = Math.abs(centroids[j] - value);
         if (dist < mindist) {

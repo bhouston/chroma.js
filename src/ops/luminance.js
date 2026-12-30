@@ -43,6 +43,8 @@ Color.prototype.luminance = function (lum, mode = 'rgb') {
  * @param {number} g
  * @param {number} b
  * @returns {number}
+ * @requires 0 <= r && r <= 255 && 0 <= g && g <= 255 && 0 <= b && b <= 255
+ * @ensures black: implies(r === 0 && g === 0 && b === 0, result === 0)
  */
 const rgb2luminance = (r, g, b) => {
     // relative luminance
@@ -58,6 +60,10 @@ const rgb2luminance = (r, g, b) => {
  *
  * @param {number} x
  * @returns {number}
+ * @requires 0 <= x && x <= 255
+ * @ensures result >= 0
+ * @ensures implies(x === 0, result === 0)
+ * @ensures dark: implies(x / 255 <= 0.03928, Object.is(result, x / 255 / 12.92))
  */
 const luminance_x = (x) => {
     x /= 255;

@@ -28,6 +28,9 @@ const B_exp = 1.414;
  *
  * @param {number} l
  * @returns {number}
+ * @requires 0 <= l && l <= 1.01
+ * @ensures result >= l
+ * @ensures implies(l >= 0.022, result === l)
  */
 const clampBlack = (l) =>
     l >= B_threshold ? l : l + Math.pow(B_threshold - l, B_exp);
@@ -37,6 +40,9 @@ const clampBlack = (l) =>
  *
  * @param {number} C
  * @returns {number}
+ * @ensures noise: implies(-0.1 < C && C < 0.1, result === 0)
+ * @ensures sign1: implies(0.1 <= C && C <= 2, result > 7)
+ * @ensures sign2: implies(-2 <= C && C <= -0.1, result < -7)
  */
 const scaleContrast = (C) => {
     // clamp minimum contrast then offset
@@ -51,6 +57,8 @@ const scaleContrast = (C) => {
  * @param {number} l_text
  * @param {number} l_bg
  * @returns {number}
+ * @requires 0 <= l_text && l_text <= 1.01 && 0 <= l_bg && l_bg <= 1.01
+ * @ensures same: implies(l_text === l_bg && l_bg >= 0.022, result === 0)
  */
 const apcaContrast = (l_text, l_bg) => {
     // soft clamp black levels
@@ -90,6 +98,8 @@ export default (text, bg) => {
  * @param {number} g
  * @param {number} b
  * @returns {number}
+ * @requires 0 <= r && r <= 255 && 0 <= g && g <= 255 && 0 <= b && b <= 255
+ * @ensures black: implies(r === 0 && g === 0 && b === 0, result === 0)
  */
 function lum(r, g, b) {
     r = Math.pow(r / 255, 2.4);

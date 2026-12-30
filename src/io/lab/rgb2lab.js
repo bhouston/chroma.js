@@ -15,6 +15,10 @@ const rgb2lab = (...args) => {
  * @param {number} kE
  * @param {number} kK
  * @returns {number}
+ * @requires 0 <= t && t <= 2
+ * @requires 0 < kE && kE < 1 && 1 <= kK && kK <= 1000
+ * @ensures result >= 0
+ * @ensures black: implies(t === 0, result === 16 / 116)
  */
 function rootOrLinear(t, kE, kK) {
     return t > kE ? Math.pow(t, 1.0 / 3.0) : (kK * t + 16.0) / 116.0;
@@ -38,6 +42,11 @@ function xyz2lab(x, y, z) {
  *
  * @param {number} companded
  * @returns {number}
+ * @requires -1000 <= companded && companded <= 1000
+ * @ensures implies(companded >= 0, result >= 0)
+ * @ensures implies(companded <= 0, result <= 0)
+ * @ensures implies(companded === 0, result === 0)
+ * @ensures slope: implies(companded === 0.02584, 0.00199 < result && result < 0.00201)
  */
 function gammaAdjustSRGB(companded) {
     const sign = Math.sign(companded);

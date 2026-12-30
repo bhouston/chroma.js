@@ -8,6 +8,10 @@
  *
  * @param {number} kelvin
  * @returns {readonly number[]}
+ * @requires 0 <= kelvin && kelvin <= 40000
+ * @ensures result.length === 4 && result[3] === 1
+ * @ensures implies(kelvin < 6600, result[0] === 255)
+ * @ensures implies(kelvin >= 6600, result[2] === 255)
  */
 const temperature2rgb = (kelvin) => {
     const temp = kelvin / 100;

@@ -5,6 +5,9 @@ const { PI, min, max } = Math;
  *
  * @param {number} a
  * @returns {number}
+ * @ensures implies(a >= 0, result >= 0)
+ * @ensures implies(a <= 0, result <= 0)
+ * @ensures implies(a === 0.125, result === 0.13)
  */
 const rnd2 = (a) => Math.round(a * 100) / 100;
 /**
@@ -12,6 +15,9 @@ const rnd2 = (a) => Math.round(a * 100) / 100;
  *
  * @param {number} a
  * @returns {number}
+ * @ensures implies(a >= 0, result >= 0)
+ * @ensures implies(a <= 0, result <= 0)
+ * @ensures implies(a === 0.0005, result === 0.001)
  */
 const rnd3 = (a) => Math.round(a * 1000) / 1000;
 
@@ -33,6 +39,10 @@ const RAD2DEG = 180 / PI;
  * @param {number} b
  * @param {number} f
  * @returns {number}
+ * @requires Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(f)
+ * @ensures implies(f === 0 && Number.isFinite(b - a), result === a)
+ * @ensures implies(b - a === 0, result === a)
+ * @ensures implies(a === 0 && f === 1, result === b)
  */
 function lerp(a, b, f) {
     return a + f * (b - a);
@@ -44,6 +54,9 @@ function lerp(a, b, f) {
  *
  * @param {number} h
  * @returns {number}
+ * @requires -360 < h && h < 720 && (h >= 0 || h <= -1e-13)
+ * @ensures 0 <= result && result < 360
+ * @ensures implies(0 <= h && h < 360, result === h)
  */
 function wrapHue(h) {
     if (h === 360) h = 0;
@@ -61,6 +74,12 @@ function wrapHue(h) {
  * @param {number} max the largest channel
  * @param {number} delta the largest minus the smallest channel
  * @returns {number}
+ * @ensures implies(r === 255 && g === 0 && b === 0 && max === 255 && delta === 255, result === 0)
+ * @ensures implies(r === 255 && g === 255 && b === 0 && max === 255 && delta === 255, result === 60)
+ * @ensures implies(r === 0 && g === 255 && b === 0 && max === 255 && delta === 255, result === 120)
+ * @ensures implies(r === 0 && g === 255 && b === 255 && max === 255 && delta === 255, result === 180)
+ * @ensures implies(r === 0 && g === 0 && b === 255 && max === 255 && delta === 255, result === 240)
+ * @ensures implies(r === 255 && g === 0 && b === 255 && max === 255 && delta === 255, result === 300)
  */
 function rgbHue(r, g, b, max, delta) {
     let h = NaN;
@@ -80,6 +99,10 @@ function rgbHue(r, g, b, max, delta) {
  * @param {string} mode
  * @param {string} channel
  * @returns {int}
+ * @requires mode !== 'gl' && channel.length === 1 && mode.length <= 100
+ * @ensures implies(result >= 0 && mode.startsWith('ok'), mode.charAt(result + 2) === channel)
+ * @ensures implies(result >= 0 && !mode.startsWith('ok'), mode.charAt(result) === channel)
+ * @ensures implies(!mode.includes(channel), result < 0)
  */
 function channelIndex(mode, channel) {
     return mode.indexOf(channel) - (mode.startsWith('ok') ? 2 : 0);

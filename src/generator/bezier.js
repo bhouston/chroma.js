@@ -13,10 +13,20 @@ import { lerp } from '../utils/index.js';
  *
  * @param {readonly number[]} row
  * @returns {number[]}
+ * @requires 2 <= row.length && row.length <= 1000 && row[0] === 1 && row[row.length - 1] === 1
+ * @ensures result.length === row.length + 1
+ * @ensures ends: result[0] === 1 && result[row.length] === 1
  */
 function nextBinomRow(row) {
     /** @type {number[]} */
     const newrow = [1];
+    /**
+     * @invariant 1 <= j
+     * @invariant j <= row.length + 1
+     * @invariant newrow.length === j
+     * @invariant newrow[0] === 1
+     * @invariant implies(j > row.length, newrow[row.length] === row[row.length - 1])
+     */
     for (let j = 1; j <= row.length; j++) {
         newrow.push((j < row.length ? row[j] : 0) + row[j - 1]);
     }

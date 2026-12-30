@@ -7,6 +7,10 @@ import { unpack } from '../../utils/index.js';
  * @param {number} t2
  * @param {number} t3 the hue in turns, shifted for the channel
  * @returns {number}
+ * @requires 0 <= t1 && t1 <= t2 && t2 <= 1
+ * @requires -1 <= t3 && t3 <= 2
+ * @ensures peak: implies(t3 === 0.25 || t3 === -0.75 || t3 === 1.25, result === t2)
+ * @ensures valley: implies(t3 === 0.75 || t3 === -0.25 || t3 === 1.75, result === t1)
  */
 const hslChannel = (t1, t2, t3) => {
     if (t3 < 0) t3 += 1;

@@ -7,6 +7,10 @@ const { atan2, round } = Math;
  * @param {number} a
  * @param {number} b
  * @returns {number}
+ * @requires -1000 <= a && a <= 1000 && -1000 <= b && b <= 1000
+ * @ensures result >= 0
+ * @ensures gray: implies(a === 0 && b === 0, result === 0)
+ * @ensures length: implies(a === 3 && b === 4, result === 5)
  */
 const chromaOf = (a, b) => Math.sqrt(a * a + b * b);
 

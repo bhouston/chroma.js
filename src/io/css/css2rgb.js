@@ -76,6 +76,10 @@ const RE_OKLCH = new RegExp(
  *
  * @param {readonly number[]} rgb
  * @returns {number[]}
+ * @requires rgb.every((v) => !Number.isNaN(v))
+ * @ensures result.length === rgb.length
+ * @ensures channels: result.every((v, i) => i > 2 || (Number.isInteger(v) && 0 <= v && v <= 255))
+ * @ensures alpha: result.every((v, i) => i <= 2 || Object.is(v, rgb[i]))
  */
 const roundRGB = (rgb) => {
     return rgb.map((v, i) =>
@@ -92,6 +96,11 @@ const roundRGB = (rgb) => {
  * @param {number} max
  * @param {boolean} signed
  * @returns {number}
+ * @requires max === 0.4 || max === 1 || max === 100 || max === 125 || max === 150 || max === 255
+ * @requires min === (signed ? -max : 0)
+ * @ensures start: implies(pct === (signed ? -1 : 0), result === min)
+ * @ensures end: implies(pct === 1, result === max)
+ * @ensures middle: implies(signed && pct === 0, result === 0)
  */
 const fractionToAbsolute = (pct, min, max, signed) =>
     signed ? min + (pct + 1) * 0.5 * (max - min) : min + pct * (max - min);
@@ -104,6 +113,9 @@ const fractionToAbsolute = (pct, min, max, signed) =>
  * @param {number} max
  * @param {boolean} signed
  * @returns {number}
+ * @requires max === 0.4 || max === 1 || max === 100 || max === 125 || max === 150 || max === 255
+ * @requires min === (signed ? -max : 0)
+ * @ensures number: typeof pct !== 'number' || Object.is(result, pct)
  */
 const percentToAbsolute = (pct, min = 0, max = 100, signed = false) => {
     if (typeof pct === 'string' && pct.endsWith('%')) {
@@ -120,6 +132,9 @@ const percentToAbsolute = (pct, min = 0, max = 100, signed = false) => {
  * @param {string} v
  * @param {string} noneValue
  * @returns {string}
+ * @ensures result === v || result === noneValue
+ * @ensures implies(v === 'none', result === noneValue)
+ * @ensures implies(v !== 'none', result === v)
  */
 const noneToValue = (v, noneValue) => {
     return v === 'none' ? noneValue : v;

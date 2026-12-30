@@ -6,6 +6,9 @@ const { sqrt, pow, min, max, atan2, cos, sin, exp } = Math;
  *
  * @param {number} rad
  * @returns {number}
+ * @ensures implies(rad >= 0, result >= 0)
+ * @ensures implies(rad <= 0, result <= 0)
+ * @ensures half: implies(rad === Math.PI, result === 180)
  */
 const rad2deg = (rad) => (360 * rad) / (2 * Math.PI);
 
@@ -14,6 +17,9 @@ const rad2deg = (rad) => (360 * rad) / (2 * Math.PI);
  *
  * @param {number} deg
  * @returns {number}
+ * @ensures implies(deg >= 0, result >= 0)
+ * @ensures implies(deg <= 0, result <= 0)
+ * @ensures half: implies(deg === 180, result === Math.PI)
  */
 const deg2rad = (deg) => (2 * Math.PI * deg) / 360;
 
@@ -23,6 +29,11 @@ const deg2rad = (deg) => (2 * Math.PI * deg) / 360;
  * @param {number} h1
  * @param {number} h2
  * @returns {number}
+ * @requires 0 <= h1 && h1 <= 360 && 0 <= h2 && h2 <= 360
+ * @ensures 0 <= result
+ * @ensures result <= 540
+ * @ensures short: implies(h1 === 350 && h2 === 20, result === 365)
+ * @ensures direct: implies(h1 === 10 && h2 === 20, result === 15)
  */
 const meanHue = (h1, h2) =>
     Math.abs(h1 - h2) > 180 ? (h1 + h2 + 360) / 2 : (h1 + h2) / 2;
@@ -33,6 +44,12 @@ const meanHue = (h1, h2) =>
  * @param {number} h1
  * @param {number} h2
  * @returns {number}
+ * @requires 0 <= h1 && h1 <= 360 && 0 <= h2 && h2 <= 360
+ * @ensures result >= -180
+ * @ensures result <= 180
+ * @ensures implies(h1 === h2, result === 0)
+ * @ensures acrossZeroUp: implies(h1 === 350 && h2 === 10, result === 20)
+ * @ensures acrossZeroDown: implies(h1 === 10 && h2 === 350, result === -20)
  */
 const hueDifference = (h1, h2) => {
     const d = h2 - h1;

@@ -6,6 +6,9 @@ const { random } = Math;
 /**
  * @param {number} u from 0 up to but not including 1
  * @returns {int}
+ * @requires 0 <= u && u < 1
+ * @ensures 0 <= result && result <= 15
+ * @ensures below: result <= u * 16
  */
 const digitIndex = (u) => Math.floor(u * 16);
 

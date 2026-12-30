@@ -7,6 +7,9 @@ import { unpack, rgbHue } from '../../utils/index.js';
  * @param {number} g
  * @param {number} b
  * @returns {readonly number[]}
+ * @requires 0 <= r && r <= 255 && 0 <= g && g <= 255 && 0 <= b && b <= 255
+ * @ensures result.length === 3
+ * @ensures chroma: implies(result[1] !== 0, Object.is(result[1], Math.max(r / 255, Math.max(g / 255, b / 255)) - Math.min(r / 255, Math.min(g / 255, b / 255))))
  */
 function rgbToHcg(r, g, b) {
     r /= 255;

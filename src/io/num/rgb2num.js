@@ -8,6 +8,10 @@ const { round } = Math;
  * @param {uint8} g
  * @param {uint8} b
  * @returns {number}
+ * @ensures 0 <= result && result <= 0xffffff
+ * @ensures red: result >> 16 === r
+ * @ensures green: ((result >> 8) & 0xff) === g
+ * @ensures blue: (result & 0xff) === b
  */
 const joinNum = (r, g, b) => (r << 16) + (g << 8) + b;
 

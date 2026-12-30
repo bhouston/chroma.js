@@ -8,10 +8,23 @@ const { pow, sqrt, PI, cos, sin, atan2 } = Math;
  *
  * @param {number} A
  * @returns {number}
+ * @requires -360 <= A && A <= 360
+ * @ensures 0 <= result && result < 360
+ * @ensures implies(0 <= A && A < 360, result === A)
  */
 const positiveHue = (A) => {
     let hue = A;
+    /**
+     * @invariant -360 <= hue && hue <= 360
+     * @invariant implies(A >= 0, hue === A)
+     * @decreases hue < 0 ? 1n : 0n
+     */
     while (hue < 0) hue += 360;
+    /**
+     * @invariant 0 <= hue && hue <= 360
+     * @invariant implies(0 <= A && A < 360, hue === A)
+     * @decreases hue >= 360 ? 1n : 0n
+     */
     while (hue >= 360) hue -= 360;
     return hue;
 };

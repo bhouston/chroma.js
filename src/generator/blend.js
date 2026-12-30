@@ -51,36 +51,44 @@ const each = (f) => (c0, c1) => {
  *
  * @param {uint8} a
  * @returns {number}
+ * @ensures result === a
  */
 const normal = (a) => a;
 /**
  * @param {uint8} a
  * @param {uint8} b
  * @returns {number}
+ * @ensures black: implies(a === 0 || b === 0, result === 0)
  */
 const multiply = (a, b) => (a * b) / 255;
 /**
  * @param {uint8} a
  * @param {uint8} b
  * @returns {number}
+ * @ensures result <= a && result <= b
+ * @ensures result === a || result === b
  */
 const darken = (a, b) => (a > b ? b : a);
 /**
  * @param {uint8} a
  * @param {uint8} b
  * @returns {number}
+ * @ensures result >= a && result >= b
+ * @ensures result === a || result === b
  */
 const lighten = (a, b) => (a > b ? a : b);
 /**
  * @param {uint8} a
  * @param {uint8} b
  * @returns {number}
+ * @ensures black: implies(a === 0 && b === 0, result === 0)
  */
 const screen = (a, b) => 255 * (1 - (1 - a / 255) * (1 - b / 255));
 /**
  * @param {uint8} a
  * @param {uint8} b
  * @returns {number}
+ * @ensures black: implies(b === 0 || a === 0 && b < 128, result === 0)
  */
 const overlay = (a, b) =>
     b < 128 ? (2 * a * b) / 255 : 255 * (1 - 2 * (1 - a / 255) * (1 - b / 255));
@@ -88,6 +96,7 @@ const overlay = (a, b) =>
  * @param {uint8} a
  * @param {uint8} b
  * @returns {number}
+ * @ensures white: implies(b === 255, result === 255)
  */
 const burn = (a, b) =>
     b === 255 ? 255 : 255 * (1 - (1 - b / 255) / (a / 255));
@@ -95,6 +104,8 @@ const burn = (a, b) =>
  * @param {uint8} a
  * @param {uint8} b
  * @returns {number}
+ * @ensures black: implies(b === 0, result === 0)
+ * @ensures white: implies(a === 255 && b > 0, result === 255)
  */
 const dodge = (a, b) => {
     if (b === 0) return 0;

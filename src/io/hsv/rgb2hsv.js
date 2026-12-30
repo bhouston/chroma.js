@@ -7,6 +7,11 @@ import { unpack, rgbHue } from '../../utils/index.js';
  * @param {number} g
  * @param {number} b
  * @returns {readonly number[]}
+ * @requires 0 <= r && r <= 255 && 0 <= g && g <= 255 && 0 <= b && b <= 255
+ * @ensures result.length === 3
+ * @ensures value: Object.is(result[2], Math.max(r, Math.max(g, b)) / 255)
+ * @ensures gray: implies(Math.max(r, Math.max(g, b)) === Math.min(r, Math.min(g, b)), Number.isNaN(result[0]) && result[1] === 0)
+ * @ensures saturation: implies(Math.max(r, Math.max(g, b)) !== Math.min(r, Math.min(g, b)), Object.is(result[1], (Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b))) / Math.max(r, Math.max(g, b))))
  */
 function rgbToHsv(r, g, b) {
     const min_ = Math.min(r, Math.min(g, b));

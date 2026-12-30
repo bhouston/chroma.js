@@ -15,6 +15,19 @@ import { unpack, wrapHue } from '../../utils/index.js';
  * @param {number} c
  * @param {number} _g
  * @returns {readonly number[]}
+ * @requires 0 <= h && h < 360 && 0 <= c && c <= 1 && 0 <= _g && _g <= 1
+ * @ensures dark0: implies(Math.floor(h / 60) === 0, result.length === 3 && Object.is(result[2], _g * 255 * (1 - c)))
+ * @ensures dark1: implies(Math.floor(h / 60) === 1, result.length === 3 && Object.is(result[2], _g * 255 * (1 - c)))
+ * @ensures dark2: implies(Math.floor(h / 60) === 2, result.length === 3 && Object.is(result[0], _g * 255 * (1 - c)))
+ * @ensures dark3: implies(Math.floor(h / 60) === 3, result.length === 3 && Object.is(result[0], _g * 255 * (1 - c)))
+ * @ensures dark4: implies(Math.floor(h / 60) === 4, result.length === 3 && Object.is(result[1], _g * 255 * (1 - c)))
+ * @ensures dark5: implies(Math.floor(h / 60) === 5, result.length === 3 && Object.is(result[1], _g * 255 * (1 - c)))
+ * @ensures bright0: implies(Math.floor(h / 60) === 0, Object.is(result[0], _g * 255 * (1 - c) + c * 255))
+ * @ensures bright1: implies(Math.floor(h / 60) === 1, Object.is(result[1], _g * 255 * (1 - c) + c * 255))
+ * @ensures bright2: implies(Math.floor(h / 60) === 2, Object.is(result[1], _g * 255 * (1 - c) + c * 255))
+ * @ensures bright3: implies(Math.floor(h / 60) === 3, Object.is(result[2], _g * 255 * (1 - c) + c * 255))
+ * @ensures bright4: implies(Math.floor(h / 60) === 4, Object.is(result[2], _g * 255 * (1 - c) + c * 255))
+ * @ensures bright5: implies(Math.floor(h / 60) === 5, Object.is(result[0], _g * 255 * (1 - c) + c * 255))
  */
 const hcgToRgb = (h, c, _g) => {
     _g = _g * 255;

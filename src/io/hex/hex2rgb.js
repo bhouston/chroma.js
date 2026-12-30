@@ -8,6 +8,10 @@ const RE_HEXA = /^#?([A-Fa-f0-9]{8}|[A-Fa-f0-9]{4})$/;
  *
  * @param {uint32} u
  * @returns {readonly number[]}
+ * @ensures result.length === 4
+ * @ensures bytes: 0 <= result[0] && result[0] <= 255 && 0 <= result[1] && result[1] <= 255 && 0 <= result[2] && result[2] <= 255
+ * @ensures alpha: Object.is(result[3], (u & 0xff) / 255)
+ * @ensures opaque: implies((u & 0xff) === 0xff, result[3] === 1)
  */
 const splitRgba = (u) => [
     (u >> 24) & 0xff,

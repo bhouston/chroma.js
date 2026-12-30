@@ -8,6 +8,10 @@ const { round } = Math;
  * @param {uint8} g
  * @param {uint8} b
  * @returns {number}
+ * @ensures 0 <= result && result <= 0xffffff
+ * @ensures red: result >> 16 === r
+ * @ensures green: ((result >> 8) & 0xff) === g
+ * @ensures blue: (result & 0xff) === b
  */
 const joinBytes = (r, g, b) => (r << 16) | (g << 8) | b;
 
@@ -16,6 +20,11 @@ const joinBytes = (r, g, b) => (r << 16) | (g << 8) | b;
  *
  * @param {number} a
  * @returns {number}
+ * @requires !Number.isNaN(a)
+ * @ensures result >= 0
+ * @ensures result <= 255
+ * @ensures Number.isInteger(result)
+ * @ensures ends: implies(a <= 0, result === 0) && implies(a >= 1, result === 255)
  */
 const alphaByte = (a) => Math.round(Math.min(Math.max(0, a), 1) * 255);
 

@@ -12,6 +12,10 @@ const { pow, sin, cos } = Math;
  * @param {number} amp distance from the gray axis
  * @param {number} direction
  * @returns {number}
+ * @requires 0 <= l && l <= 1 && -10 <= direction && direction <= 10
+ * @requires -100 <= amp && amp <= 100
+ * @ensures gray: implies(amp === 0, result === l)
+ * @ensures fromBlack: implies(l === 0 && Number.isFinite(amp * direction), result === amp * direction)
  */
 const helixChannel = (l, amp, direction) => l + amp * direction;
 
@@ -21,6 +25,9 @@ const helixChannel = (l, amp, direction) => l + amp * direction;
  * @param {number} h
  * @param {number} l
  * @returns {number}
+ * @requires 0 <= l && l <= 1 && -100 <= h && h <= 100
+ * @ensures implies(l === 0 || l === 1 || h === 0, result === 0)
+ * @ensures middle: implies(h === 1 && l === 0.5, result === 0.125)
  */
 const amplitude = (h, l) => (h * l * (1 - l)) / 2;
 

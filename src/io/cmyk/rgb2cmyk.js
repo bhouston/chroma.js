@@ -6,6 +6,10 @@ import { unpack } from '../../utils/index.js';
  * @param {number} g
  * @param {number} b
  * @returns {readonly number[]}
+ * @requires 0 <= r && r <= 255 && 0 <= g && g <= 255 && 0 <= b && b <= 255
+ * @ensures result.length === 4
+ * @ensures result[3] <= 1
+ * @ensures key: Object.is(result[3], 1 - Math.max(r / 255, Math.max(g / 255, b / 255)))
  */
 const rgbToCmyk = (r, g, b) => {
     r = r / 255;

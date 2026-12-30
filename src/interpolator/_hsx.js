@@ -7,6 +7,11 @@ import { lerp } from '../utils/index.js';
  * @param {number} hue0
  * @param {number} hue1
  * @returns {number}
+ * @requires 0 <= hue0 && hue0 <= 360 && 0 <= hue1 && hue1 <= 360
+ * @ensures up: implies(hue1 >= hue0 && hue1 - hue0 <= 180, result === hue1 - hue0)
+ * @ensures down: implies(hue1 <= hue0 && hue0 - hue1 <= 180, result === hue1 - hue0)
+ * @ensures upAcrossZero: implies(hue1 - hue0 > 180, result <= 0)
+ * @ensures downAcrossZero: implies(hue0 - hue1 > 180, result >= 0)
  */
 const hueStep = (hue0, hue1) => {
     if (hue1 > hue0 && hue1 - hue0 > 180) return hue1 - (hue0 + 360);

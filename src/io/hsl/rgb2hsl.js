@@ -7,6 +7,11 @@ import { unpack, rgbHue } from '../../utils/index.js';
  * @param {number} g
  * @param {number} b
  * @returns {readonly number[]}
+ * @requires 0 <= r && r <= 255 && 0 <= g && g <= 255 && 0 <= b && b <= 255
+ * @ensures result.length === 3
+ * @ensures lightness: result[2] >= 0
+ * @ensures gray: implies(Math.max(r / 255, Math.max(g / 255, b / 255)) === Math.min(r / 255, Math.min(g / 255, b / 255)), Number.isNaN(result[0]) && result[1] === 0)
+ * @ensures middle: Object.is(result[2], (Math.max(r / 255, Math.max(g / 255, b / 255)) + Math.min(r / 255, Math.min(g / 255, b / 255))) / 2)
  */
 function rgbToHsl(r, g, b) {
     r /= 255;

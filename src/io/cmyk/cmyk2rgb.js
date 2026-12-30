@@ -6,6 +6,9 @@ import { unpack } from '../../utils/index.js';
  * @param {number} ink
  * @param {number} k
  * @returns {number}
+ * @requires 0 <= ink && ink <= 1 && 0 <= k && k <= 1
+ * @ensures full: implies(ink === 1 || k === 1, result === 0)
+ * @ensures none: implies(ink === 0 && k === 0, result === 255)
  */
 const inkToChannel = (ink, k) => (ink >= 1 ? 0 : 255 * (1 - ink) * (1 - k));
 
