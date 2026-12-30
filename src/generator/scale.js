@@ -1,10 +1,54 @@
 // minimal multi-purpose interface
 
-// @requires utils color analyze
+// requires utils color analyze
 import chroma from '../chroma.js';
 import { limit, type } from '../utils/index.js';
 
 const { pow } = Math;
+
+/**
+ * The index of the class that holds a value, or -1 below the first class.
+ *
+ * @param {readonly number[]} classes ascending class breaks
+ * @param {number} value
+ * @returns {int}
+ */
+const classIndex = (classes, value) => {
+    const n = classes.length - 1;
+    let i = 0;
+    while (i < n && value >= classes[i]) {
+        i++;
+    }
+    return i - 1;
+};
+
+/**
+ * Map a position in the domain to a position in the colors, both 0 to 1.
+ *
+ * @param {number} t
+ * @param {readonly number[]} breaks from 0 to 1
+ * @param {readonly number[]} out
+ * @returns {number}
+ */
+const mapToBreaks = (t, breaks, out) => {
+    if (t <= 0 || t >= 1) return t;
+    const i = classIndex(breaks, t);
+    const f = (t - breaks[i]) / (breaks[i + 1] - breaks[i]);
+    return out[i] + f * (out[i + 1] - out[i]);
+};
+
+/**
+ * Leave out the padded parts at both ends of the gradient.
+ *
+ * @param {number} t
+ * @param {number} left
+ * @param {number} right
+ * @returns {number}
+ */
+const pad = (t, left, right) => {
+    const moved = left + t * (1 - left - right);
+    return Math.min(Math.max(0, moved), 1);
+};
 
 export default function (colors) {
     // constructor
@@ -62,12 +106,7 @@ export default function (colors) {
 
     const getClass = function (value) {
         if (_classes != null) {
-            const n = _classes.length - 1;
-            let i = 0;
-            while (i < n && value >= _classes[i]) {
-                i++;
-            }
-            return i - 1;
+            return classIndex(_classes, value);
         }
         return 0;
     };
@@ -125,9 +164,7 @@ export default function (colors) {
             t = pow(t, _gamma);
         }
 
-        t = _padding[0] + t * (1 - _padding[0] - _padding[1]);
-
-        t = limit(t, 0, 1);
+        t = pad(t, _padding[0], _padding[1]);
 
         const k = Math.floor(t * 10000);
 
@@ -229,15 +266,7 @@ export default function (colors) {
                 const tOut = domain.map((d, i) => i / (domain.length - 1));
                 const tBreaks = domain.map((d) => (d - _min) / (_max - _min));
                 if (!tBreaks.every((val, i) => tOut[i] === val)) {
-                    tMapDomain = (t) => {
-                        if (t <= 0 || t >= 1) return t;
-                        let i = 0;
-                        while (t >= tBreaks[i + 1]) i++;
-                        const f =
-                            (t - tBreaks[i]) / (tBreaks[i + 1] - tBreaks[i]);
-                        const out = tOut[i] + f * (tOut[i + 1] - tOut[i]);
-                        return out;
-                    };
+                    tMapDomain = (t) => mapToBreaks(t, tBreaks, tOut);
                 }
             }
         }
@@ -402,12 +431,23 @@ export default function (colors) {
     return f;
 }
 
+/**
+ * The integers from left to right.
+ *
+ * @param {int} left
+ * @param {int} right
+ * @param {boolean} inclusive
+ * @returns {int[]}
+ */
 function __range__(left, right, inclusive) {
-    let range = [];
+    /** @type {int[]} */
+    const range = [];
     let ascending = left < right;
     let end = !inclusive ? right : ascending ? right + 1 : right - 1;
-    for (let i = left; ascending ? i < end : i > end; ascending ? i++ : i--) {
-        range.push(i);
+    if (ascending) {
+        for (let i = left; i < end; i++) range.push(i);
+    } else {
+        for (let i = left; i > end; i--) range.push(i);
     }
     return range;
 }

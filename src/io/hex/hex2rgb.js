@@ -1,5 +1,20 @@
+import { splitNum } from '../num/num2rgb.js';
+
 const RE_HEX = /^#?([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
 const RE_HEXA = /^#?([A-Fa-f0-9]{8}|[A-Fa-f0-9]{4})$/;
+
+/**
+ * Split a 32-bit number into red, green, blue and an alpha from 0 to 1.
+ *
+ * @param {uint32} u
+ * @returns {readonly number[]}
+ */
+const splitRgba = (u) => [
+    (u >> 24) & 0xff,
+    (u >> 16) & 0xff,
+    (u >> 8) & 0xff,
+    (u & 0xff) / 0xff
+];
 
 const hex2rgb = (hex) => {
     if (hex.match(RE_HEX)) {
@@ -12,11 +27,7 @@ const hex2rgb = (hex) => {
             hex = hex.split('');
             hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
         }
-        const u = parseInt(hex, 16);
-        const r = u >> 16;
-        const g = (u >> 8) & 0xff;
-        const b = u & 0xff;
-        return [r, g, b, 1];
+        return splitNum(parseInt(hex, 16));
     }
 
     // match rgba hex format, eg #FF000077
@@ -38,12 +49,7 @@ const hex2rgb = (hex) => {
                 hex[3] +
                 hex[3];
         }
-        const u = parseInt(hex, 16);
-        const r = (u >> 24) & 0xff;
-        const g = (u >> 16) & 0xff;
-        const b = (u >> 8) & 0xff;
-        const a = (u & 0xff) / 0xff;
-        return [r, g, b, a];
+        return splitRgba(parseInt(hex, 16));
     }
 
     // we used to check for css colors here

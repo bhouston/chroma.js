@@ -1,4 +1,18 @@
 import Color from '../Color.js';
+import { lerp } from '../utils/index.js';
+
+/**
+ * The way from one hue to another along the shorter arc, in degrees.
+ *
+ * @param {number} hue0
+ * @param {number} hue1
+ * @returns {number}
+ */
+const hueStep = (hue0, hue1) => {
+    if (hue1 > hue0 && hue1 - hue0 > 180) return hue1 - (hue0 + 360);
+    if (hue1 < hue0 && hue0 - hue1 > 180) return hue1 + 360 - hue0;
+    return hue1 - hue0;
+};
 
 export default (col1, col2, f, m) => {
     let xyz0, xyz1;
@@ -30,18 +44,11 @@ export default (col1, col2, f, m) => {
         [hue1, sat1, lbv1] = xyz1;
     }
 
-    let sat, hue, lbv, dh;
+    let sat, hue;
 
     if (!isNaN(hue0) && !isNaN(hue1)) {
         // both colors have hue
-        if (hue1 > hue0 && hue1 - hue0 > 180) {
-            dh = hue1 - (hue0 + 360);
-        } else if (hue1 < hue0 && hue0 - hue1 > 180) {
-            dh = hue1 + 360 - hue0;
-        } else {
-            dh = hue1 - hue0;
-        }
-        hue = hue0 + f * dh;
+        hue = hue0 + f * hueStep(hue0, hue1);
     } else if (!isNaN(hue0)) {
         hue = hue0;
         // Freezing saturation at sat0 keeps colors looking vivid while
@@ -57,8 +64,8 @@ export default (col1, col2, f, m) => {
         hue = Number.NaN;
     }
 
-    if (sat === undefined) sat = sat0 + f * (sat1 - sat0);
-    lbv = lbv0 + f * (lbv1 - lbv0);
+    if (sat === undefined) sat = lerp(sat0, sat1, f);
+    const lbv = lerp(lbv0, lbv1, f);
     return m === 'oklch'
         ? new Color([lbv, sat, hue], m)
         : new Color([hue, sat, lbv], m);

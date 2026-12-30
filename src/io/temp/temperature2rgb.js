@@ -3,37 +3,38 @@
  * https://github.com/neilbartlett/color-temperature
  */
 
-const { log } = Math;
-
+/**
+ * The color of a black body.
+ *
+ * @param {number} kelvin
+ * @returns {readonly number[]}
+ */
 const temperature2rgb = (kelvin) => {
     const temp = kelvin / 100;
-    let r, g, b;
     if (temp < 66) {
-        r = 255;
-        g =
+        const g =
             temp < 6
                 ? 0
                 : -155.25485562709179 -
-                  0.44596950469579133 * (g = temp - 2) +
-                  104.49216199393888 * log(g);
-        b =
+                  0.44596950469579133 * (temp - 2) +
+                  104.49216199393888 * Math.log(temp - 2);
+        const b =
             temp < 20
                 ? 0
                 : -254.76935184120902 +
-                  0.8274096064007395 * (b = temp - 10) +
-                  115.67994401066147 * log(b);
-    } else {
-        r =
-            351.97690566805693 +
-            0.114206453784165 * (r = temp - 55) -
-            40.25366309332127 * log(r);
-        g =
-            325.4494125711974 +
-            0.07943456536662342 * (g = temp - 50) -
-            28.0852963507957 * log(g);
-        b = 255;
+                  0.8274096064007395 * (temp - 10) +
+                  115.67994401066147 * Math.log(temp - 10);
+        return [255, g, b, 1];
     }
-    return [r, g, b, 1];
+    const r =
+        351.97690566805693 +
+        0.114206453784165 * (temp - 55) -
+        40.25366309332127 * Math.log(temp - 55);
+    const g =
+        325.4494125711974 +
+        0.07943456536662342 * (temp - 50) -
+        28.0852963507957 * Math.log(temp - 50);
+    return [r, g, 255, 1];
 };
 
 export default temperature2rgb;

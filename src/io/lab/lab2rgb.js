@@ -14,6 +14,19 @@ const lab2rgb = (...args) => {
     return [r, g, b_, args.length > 3 ? args[3] : 1];
 };
 
+/**
+ * The inverse of the CIE f function.
+ *
+ * @param {number} f
+ * @param {number} kE
+ * @param {number} kK
+ * @returns {number}
+ */
+const cubeOrLinear = (f, kE, kK) => {
+    const f3 = f * f * f;
+    return f3 > kE ? f3 : (116.0 * f - 16.0) / kK;
+};
+
 const lab2xyz = (L, a, b) => {
     const { kE, kK, kKE, Xn, Yn, Zn } = LAB_CONSTANTS;
 
@@ -21,12 +34,9 @@ const lab2xyz = (L, a, b) => {
     const fx = 0.002 * a + fy;
     const fz = fy - 0.005 * b;
 
-    const fx3 = fx * fx * fx;
-    const fz3 = fz * fz * fz;
-
-    const xr = fx3 > kE ? fx3 : (116.0 * fx - 16.0) / kK;
+    const xr = cubeOrLinear(fx, kE, kK);
     const yr = L > kKE ? Math.pow((L + 16.0) / 116.0, 3.0) : L / kK;
-    const zr = fz3 > kE ? fz3 : (116.0 * fz - 16.0) / kK;
+    const zr = cubeOrLinear(fz, kE, kK);
 
     const x = xr * Xn;
     const y = yr * Yn;
@@ -35,6 +45,12 @@ const lab2xyz = (L, a, b) => {
     return [x, y, z];
 };
 
+/**
+ * The sRGB transfer function, linear to encoded. It is odd.
+ *
+ * @param {number} linear
+ * @returns {number}
+ */
 const compand = (linear) => {
     /* sRGB */
     const sign = Math.sign(linear);

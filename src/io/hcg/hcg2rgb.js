@@ -1,5 +1,4 @@
-import { unpack } from '../../utils/index.js';
-const { floor } = Math;
+import { unpack, wrapHue } from '../../utils/index.js';
 
 /*
  * this is basically just HSV with some minor tweaks
@@ -9,47 +8,51 @@ const { floor } = Math;
  * grayness .. [0..1]
  */
 
+/**
+ * The RGB channels, 0 to 255, of a color with a hue in degrees.
+ *
+ * @param {number} h
+ * @param {number} c
+ * @param {number} _g
+ * @returns {readonly number[]}
+ */
+const hcgToRgb = (h, c, _g) => {
+    _g = _g * 255;
+    const _c = c * 255;
+    h /= 60;
+    const i = Math.floor(h);
+    const f = h - i;
+    const p = _g * (1 - c);
+    const q = p + _c * (1 - f);
+    const t = p + _c * f;
+    const v = p + _c;
+    switch (i) {
+        case 0:
+            return [v, t, p];
+        case 1:
+            return [q, v, p];
+        case 2:
+            return [p, v, t];
+        case 3:
+            return [p, q, v];
+        case 4:
+            return [t, p, v];
+        case 5:
+            return [v, p, q];
+    }
+    return [];
+};
+
 const hcg2rgb = (...args) => {
     args = unpack(args, 'hcga');
     let [h, c, _g] = args;
     // achromatic colors have a powerless (NaN) hue; treat it as 0
     if (Number.isNaN(h)) h = 0;
     let r, g, b;
-    _g = _g * 255;
-    const _c = c * 255;
     if (c === 0) {
-        r = g = b = _g;
+        r = g = b = _g * 255;
     } else {
-        if (h === 360) h = 0;
-        if (h > 360) h -= 360;
-        if (h < 0) h += 360;
-        h /= 60;
-        const i = floor(h);
-        const f = h - i;
-        const p = _g * (1 - c);
-        const q = p + _c * (1 - f);
-        const t = p + _c * f;
-        const v = p + _c;
-        switch (i) {
-            case 0:
-                [r, g, b] = [v, t, p];
-                break;
-            case 1:
-                [r, g, b] = [q, v, p];
-                break;
-            case 2:
-                [r, g, b] = [p, v, t];
-                break;
-            case 3:
-                [r, g, b] = [p, q, v];
-                break;
-            case 4:
-                [r, g, b] = [t, p, v];
-                break;
-            case 5:
-                [r, g, b] = [v, p, q];
-                break;
-        }
+        [r, g, b] = hcgToRgb(wrapHue(h), c, _g);
     }
     return [r, g, b, args.length > 3 ? args[3] : 1];
 };

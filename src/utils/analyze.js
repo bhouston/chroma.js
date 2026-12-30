@@ -1,6 +1,7 @@
 import type from './type.js';
+import { lerp } from './index.js';
 
-const { log, pow, floor, abs } = Math;
+const { log, pow, floor } = Math;
 
 export function analyze(data, key = null) {
     const r = {
@@ -32,6 +33,37 @@ export function analyze(data, key = null) {
     return r;
 }
 
+/**
+ * Order numbers from small to large, for sort().
+ *
+ * @param {number} a
+ * @param {number} b
+ * @returns {number}
+ */
+const ascending = (a, b) => a - b;
+
+/**
+ * The index of the centroid that is closest to a value, or -1 when every
+ * distance is NaN or too large.
+ *
+ * @param {readonly number[]} centroids
+ * @param {int} num
+ * @param {number} value
+ * @returns {int}
+ */
+const closestCentroid = (centroids, num, value) => {
+    let mindist = Number.MAX_VALUE;
+    let best = -1;
+    for (let j = 0; j < num; j++) {
+        const dist = Math.abs(centroids[j] - value);
+        if (dist < mindist) {
+            mindist = dist;
+            best = j;
+        }
+    }
+    return best;
+};
+
 export function limits(data, mode = 'equal', num = 7) {
     const fromArray = type(data) === 'array';
     if (fromArray) {
@@ -48,7 +80,7 @@ export function limits(data, mode = 'equal', num = 7) {
     if (method === 'q' || method === 'k') {
         // Only an analysis created here has a private values array.
         values = fromArray ? data.values : data.values.slice();
-        values.sort((a, b) => a - b);
+        values.sort(ascending);
     }
 
     const limits = [];
@@ -63,7 +95,7 @@ export function limits(data, mode = 'equal', num = 7) {
         // equal interval
         limits.push(min);
         for (let i = 1; i < num; i++) {
-            limits.push(min + (i / num) * (max - min));
+            limits.push(lerp(min, max, i / num));
         }
         limits.push(max);
     } else if (method === 'l') {
@@ -77,7 +109,7 @@ export function limits(data, mode = 'equal', num = 7) {
         const max_log = Math.LOG10E * log(max);
         limits.push(min);
         for (let i = 1; i < num; i++) {
-            limits.push(pow(10, min_log + (i / num) * (max_log - min_log)));
+            limits.push(pow(10, lerp(min_log, max_log, i / num)));
         }
         limits.push(max);
     } else if (method === 'q') {
@@ -114,7 +146,7 @@ export function limits(data, mode = 'equal', num = 7) {
         centroids = [];
         centroids.push(min);
         for (let i = 1; i < num; i++) {
-            centroids.push(min + (i / num) * (max - min));
+            centroids.push(lerp(min, max, i / num));
         }
         centroids.push(max);
 
@@ -124,16 +156,7 @@ export function limits(data, mode = 'equal', num = 7) {
                 clusterSizes[j] = 0;
             }
             for (let i = 0; i < n; i++) {
-                const value = values[i];
-                let mindist = Number.MAX_VALUE;
-                let best;
-                for (let j = 0; j < num; j++) {
-                    const dist = abs(centroids[j] - value);
-                    if (dist < mindist) {
-                        mindist = dist;
-                        best = j;
-                    }
-                }
+                const best = closestCentroid(centroids, num, values[i]);
                 // tally the winning cluster once per point, after the argmin
                 // over j; incrementing inside the loop corrupted clusterSizes
                 clusterSizes[best]++;
@@ -189,7 +212,7 @@ export function limits(data, mode = 'equal', num = 7) {
             tmpKMeansBreaks.push(kClusters[j][0]);
             tmpKMeansBreaks.push(kClusters[j][kClusters[j].length - 1]);
         }
-        tmpKMeansBreaks = tmpKMeansBreaks.sort((a, b) => a - b);
+        tmpKMeansBreaks = tmpKMeansBreaks.sort(ascending);
         limits.push(tmpKMeansBreaks[0]);
         for (let i = 1; i < tmpKMeansBreaks.length; i += 2) {
             const v = tmpKMeansBreaks[i];

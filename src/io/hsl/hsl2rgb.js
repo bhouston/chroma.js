@@ -1,5 +1,22 @@
 import { unpack } from '../../utils/index.js';
 
+/**
+ * One RGB channel, 0 to 1, of an HSL color. The channel lies between t1 and t2.
+ *
+ * @param {number} t1
+ * @param {number} t2
+ * @param {number} t3 the hue in turns, shifted for the channel
+ * @returns {number}
+ */
+const hslChannel = (t1, t2, t3) => {
+    if (t3 < 0) t3 += 1;
+    if (t3 > 1) t3 -= 1;
+    if (6 * t3 < 1) return t1 + (t2 - t1) * 6 * t3;
+    if (2 * t3 < 1) return t2;
+    if (3 * t3 < 2) return t1 + (t2 - t1) * (2 / 3 - t3) * 6;
+    return t1;
+};
+
 const hsl2rgb = (...args) => {
     args = unpack(args, 'hsla');
     let [h, s, l] = args;
@@ -9,23 +26,12 @@ const hsl2rgb = (...args) => {
     if (s === 0) {
         r = g = b = l * 255;
     } else {
-        const t3 = [0, 0, 0];
-        const c = [0, 0, 0];
         const t2 = l < 0.5 ? l * (1 + s) : l + s - l * s;
         const t1 = 2 * l - t2;
         const h_ = h / 360;
-        t3[0] = h_ + 1 / 3;
-        t3[1] = h_;
-        t3[2] = h_ - 1 / 3;
-        for (let i = 0; i < 3; i++) {
-            if (t3[i] < 0) t3[i] += 1;
-            if (t3[i] > 1) t3[i] -= 1;
-            if (6 * t3[i] < 1) c[i] = t1 + (t2 - t1) * 6 * t3[i];
-            else if (2 * t3[i] < 1) c[i] = t2;
-            else if (3 * t3[i] < 2) c[i] = t1 + (t2 - t1) * (2 / 3 - t3[i]) * 6;
-            else c[i] = t1;
-        }
-        [r, g, b] = [c[0] * 255, c[1] * 255, c[2] * 255];
+        r = hslChannel(t1, t2, h_ + 1 / 3) * 255;
+        g = hslChannel(t1, t2, h_) * 255;
+        b = hslChannel(t1, t2, h_ - 1 / 3) * 255;
     }
     if (args.length > 3) {
         // keep alpha channel

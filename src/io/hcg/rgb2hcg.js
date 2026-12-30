@@ -1,23 +1,28 @@
-import { unpack, max, min } from '../../utils/index.js';
+import { unpack, rgbHue } from '../../utils/index.js';
+
+/**
+ * Chroma and grayness are between 0 and 1. The hue is in degrees, and NaN for grays.
+ *
+ * @param {number} r
+ * @param {number} g
+ * @param {number} b
+ * @returns {readonly number[]}
+ */
+function rgbToHcg(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+    const minRgb = Math.min(r, Math.min(g, b));
+    const maxRgb = Math.max(r, Math.max(g, b));
+    const delta = maxRgb - minRgb;
+    const _g = delta < 1 ? minRgb / (1 - delta) : 0;
+    if (delta === 0) return [NaN, 0, _g];
+    return [rgbHue(r, g, b, maxRgb, delta), delta, _g];
+}
 
 const rgb2hcg = (...args) => {
-    const [r, g, b] = unpack(args, 'rgb').map((x) => x / 255);
-    const minRgb = min(r, g, b);
-    const maxRgb = max(r, g, b);
-    const delta = maxRgb - minRgb;
-    const c = delta;
-    const _g = delta < 1 ? minRgb / (1 - delta) : 0;
-    let h;
-    if (delta === 0) {
-        h = Number.NaN;
-    } else {
-        if (r === maxRgb) h = (g - b) / delta;
-        if (g === maxRgb) h = 2 + (b - r) / delta;
-        if (b === maxRgb) h = 4 + (r - g) / delta;
-        h *= 60;
-        if (h < 0) h += 360;
-    }
-    return [h, c, _g];
+    const [r, g, b] = unpack(args, 'rgb');
+    return rgbToHcg(r, g, b);
 };
 
 export default rgb2hcg;

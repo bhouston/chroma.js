@@ -3,6 +3,19 @@ import { clip_rgb } from '../utils/index.js';
 
 const { pow, sqrt, PI, cos, sin, atan2 } = Math;
 
+/**
+ * Move a hue of at most one turn off into [0, 360).
+ *
+ * @param {number} A
+ * @returns {number}
+ */
+const positiveHue = (A) => {
+    let hue = A;
+    while (hue < 0) hue += 360;
+    while (hue >= 360) hue -= 360;
+    return hue;
+};
+
 export default (colors, mode = 'lrgb', weights = null) => {
     const l = colors.length;
     if (!weights) weights = Array.from(new Array(l)).map(() => 1);
@@ -60,10 +73,7 @@ export default (colors, mode = 'lrgb', weights = null) => {
 
     for (let i = 0; i < xyz.length; i++) {
         if (channels.charAt(i) === 'h') {
-            let A = (atan2(dy / cnt[i], dx / cnt[i]) / PI) * 180;
-            while (A < 0) A += 360;
-            while (A >= 360) A -= 360;
-            xyz[i] = A;
+            xyz[i] = positiveHue((atan2(dy / cnt[i], dx / cnt[i]) / PI) * 180);
         } else {
             xyz[i] = xyz[i] / cnt[i];
         }

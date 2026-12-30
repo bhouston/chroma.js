@@ -1,15 +1,47 @@
 import Color from '../Color.js';
-const { sqrt, pow, min, max, atan2, abs, cos, sin, exp, PI } = Math;
+const { sqrt, pow, min, max, atan2, cos, sin, exp } = Math;
+
+/**
+ * Radians to degrees, for an angle within one turn.
+ *
+ * @param {number} rad
+ * @returns {number}
+ */
+const rad2deg = (rad) => (360 * rad) / (2 * Math.PI);
+
+/**
+ * Degrees to radians.
+ *
+ * @param {number} deg
+ * @returns {number}
+ */
+const deg2rad = (deg) => (2 * Math.PI * deg) / 360;
+
+/**
+ * The mean of two hues in degrees. It lies halfway along the shorter arc.
+ *
+ * @param {number} h1
+ * @param {number} h2
+ * @returns {number}
+ */
+const meanHue = (h1, h2) =>
+    Math.abs(h1 - h2) > 180 ? (h1 + h2 + 360) / 2 : (h1 + h2) / 2;
+
+/**
+ * The signed difference between two hues along the shorter arc.
+ *
+ * @param {number} h1
+ * @param {number} h2
+ * @returns {number}
+ */
+const hueDifference = (h1, h2) => {
+    const d = h2 - h1;
+    return Math.abs(d) <= 180 ? d : h2 <= h1 ? d + 360 : d - 360;
+};
 
 export default function (a, b, Kl = 1, Kc = 1, Kh = 1) {
     // Delta E (CIE 2000)
     // see http://www.brucelindbloom.com/index.html?Eqn_DeltaE_CIE2000.html
-    var rad2deg = function (rad) {
-        return (360 * rad) / (2 * PI);
-    };
-    var deg2rad = function (deg) {
-        return (2 * PI * deg) / 360;
-    };
     a = new Color(a);
     b = new Color(b);
     const [L1, a1, b1] = Array.from(a.lab());
@@ -28,21 +60,14 @@ export default function (a, b, Kl = 1, Kc = 1, Kh = 1) {
     const arctan2 = rad2deg(atan2(b2, a2p));
     const h1p = arctan1 >= 0 ? arctan1 : arctan1 + 360;
     const h2p = arctan2 >= 0 ? arctan2 : arctan2 + 360;
-    const avgHp =
-        abs(h1p - h2p) > 180 ? (h1p + h2p + 360) / 2 : (h1p + h2p) / 2;
+    const avgHp = meanHue(h1p, h2p);
     const T =
         1 -
         0.17 * cos(deg2rad(avgHp - 30)) +
         0.24 * cos(deg2rad(2 * avgHp)) +
         0.32 * cos(deg2rad(3 * avgHp + 6)) -
         0.2 * cos(deg2rad(4 * avgHp - 63));
-    let deltaHp = h2p - h1p;
-    deltaHp =
-        abs(deltaHp) <= 180
-            ? deltaHp
-            : h2p <= h1p
-              ? deltaHp + 360
-              : deltaHp - 360;
+    let deltaHp = hueDifference(h1p, h2p);
     deltaHp = 2 * sqrt(C1p * C2p) * sin(deg2rad(deltaHp) / 2);
     const deltaL = L2 - L1;
     const deltaCp = C2p - C1p;

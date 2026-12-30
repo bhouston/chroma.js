@@ -1,5 +1,17 @@
-import { unpack, DEG2RAD } from '../../utils/index.js';
-const { sin, cos } = Math;
+import { unpack } from '../../utils/index.js';
+
+/**
+ * The Lab color of polar coordinates with a hue in degrees.
+ *
+ * @param {number} l
+ * @param {number} c
+ * @param {number} h
+ * @returns {readonly number[]}
+ */
+const polarToLab = (l, c, h) => {
+    h = h * (Math.PI / 180);
+    return [l, Math.cos(h) * c, Math.sin(h) * c];
+};
 
 const lch2lab = (...args) => {
     /*
@@ -11,8 +23,7 @@ const lch2lab = (...args) => {
     */
     let [l, c, h] = unpack(args, 'lch');
     if (isNaN(h)) h = 0;
-    h = h * DEG2RAD;
-    return [l, cos(h) * c, sin(h) * c];
+    return polarToLab(l, c, h);
 };
 
 export default lch2lab;

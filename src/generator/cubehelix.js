@@ -5,6 +5,25 @@ import { type, clip_rgb, TWOPI } from '../utils/index.js';
 import chroma from '../chroma.js';
 const { pow, sin, cos } = Math;
 
+/**
+ * One RGB channel, 0 to 1, of a color on the helix.
+ *
+ * @param {number} l lightness
+ * @param {number} amp distance from the gray axis
+ * @param {number} direction
+ * @returns {number}
+ */
+const helixChannel = (l, amp, direction) => l + amp * direction;
+
+/**
+ * The distance from the gray axis. Black and white lie on the axis.
+ *
+ * @param {number} h
+ * @param {number} l
+ * @returns {number}
+ */
+const amplitude = (h, l) => (h * l * (1 - l)) / 2;
+
 export default function (
     start = 300,
     rotations = -1.5,
@@ -24,12 +43,12 @@ export default function (
         const a = TWOPI * ((start + 120) / 360 + rotations * fract);
         const l = pow(lightness[0] + dl * fract, gamma);
         const h = dh !== 0 ? hue[0] + fract * dh : hue;
-        const amp = (h * l * (1 - l)) / 2;
+        const amp = amplitude(h, l);
         const cos_a = cos(a);
         const sin_a = sin(a);
-        const r = l + amp * (-0.14861 * cos_a + 1.78277 * sin_a);
-        const g = l + amp * (-0.29227 * cos_a - 0.90649 * sin_a);
-        const b = l + amp * (+1.97294 * cos_a);
+        const r = helixChannel(l, amp, -0.14861 * cos_a + 1.78277 * sin_a);
+        const g = helixChannel(l, amp, -0.29227 * cos_a - 0.90649 * sin_a);
+        const b = helixChannel(l, amp, 1.97294 * cos_a);
         return chroma(clip_rgb([r * 255, g * 255, b * 255, 1]));
     };
     f.start = function (s) {

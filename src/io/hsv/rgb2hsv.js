@@ -1,5 +1,21 @@
-import { unpack } from '../../utils/index.js';
-const { min, max } = Math;
+import { unpack, rgbHue } from '../../utils/index.js';
+
+/**
+ * Saturation and value are between 0 and 1. The hue is in degrees, and NaN for grays.
+ *
+ * @param {number} r
+ * @param {number} g
+ * @param {number} b
+ * @returns {readonly number[]}
+ */
+function rgbToHsv(r, g, b) {
+    const min_ = Math.min(r, Math.min(g, b));
+    const max_ = Math.max(r, Math.max(g, b));
+    const v = max_ / 255;
+    if (max_ === min_) return [NaN, 0, v];
+    const delta = max_ - min_;
+    return [rgbHue(r, g, b, max_, delta), delta / max_, v];
+}
 
 /*
  * supported arguments:
@@ -9,24 +25,8 @@ const { min, max } = Math;
  */
 const rgb2hsv = (...args) => {
     args = unpack(args, 'rgb');
-    let [r, g, b] = args;
-    const min_ = min(r, g, b);
-    const max_ = max(r, g, b);
-    const delta = max_ - min_;
-    let h, s, v;
-    v = max_ / 255.0;
-    if (max_ === 0) {
-        h = Number.NaN;
-        s = 0;
-    } else {
-        s = delta / max_;
-        if (r === max_) h = (g - b) / delta;
-        if (g === max_) h = 2 + (b - r) / delta;
-        if (b === max_) h = 4 + (r - g) / delta;
-        h *= 60;
-        if (h < 0) h += 360;
-    }
-    return [h, s, v];
+    const [r, g, b] = args;
+    return rgbToHsv(r, g, b);
 };
 
 export default rgb2hsv;

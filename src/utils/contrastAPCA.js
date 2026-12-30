@@ -23,24 +23,39 @@ const R_scale = 1.14;
 const B_threshold = 0.022;
 const B_exp = 1.414;
 
-export default (text, bg) => {
-    // parse input colors
-    text = new Color(text);
-    bg = new Color(bg);
-    // if text color has alpha, blend against background
-    if (text.alpha() < 1) {
-        text = mix(bg, text, text.alpha(), 'rgb');
-    }
-    const l_text = lum(...text.rgb());
-    const l_bg = lum(...bg.rgb());
+/**
+ * Soft clamp for black levels.
+ *
+ * @param {number} l
+ * @returns {number}
+ */
+const clampBlack = (l) =>
+    l >= B_threshold ? l : l + Math.pow(B_threshold - l, B_exp);
 
+/**
+ * Remove noise and the offset from a raw contrast, and scale it to 100.
+ *
+ * @param {number} C
+ * @returns {number}
+ */
+const scaleContrast = (C) => {
+    // clamp minimum contrast then offset
+    const S_apc = Math.abs(C) < P_out ? 0 : C > 0 ? C - W_offset : C + W_offset;
+    // scale to 100
+    return S_apc * 100;
+};
+
+/**
+ * The contrast between two luminances. It is positive for dark text.
+ *
+ * @param {number} l_text
+ * @param {number} l_bg
+ * @returns {number}
+ */
+const apcaContrast = (l_text, l_bg) => {
     // soft clamp black levels
-    const Y_text =
-        l_text >= B_threshold
-            ? l_text
-            : l_text + Math.pow(B_threshold - l_text, B_exp);
-    const Y_bg =
-        l_bg >= B_threshold ? l_bg : l_bg + Math.pow(B_threshold - l_bg, B_exp);
+    const Y_text = clampBlack(l_text);
+    const Y_bg = clampBlack(l_bg);
 
     // normal polarity (dark text on light background)
     const S_norm = Math.pow(Y_bg, 0.56) - Math.pow(Y_text, 0.57);
@@ -53,16 +68,32 @@ export default (text, bg) => {
             : Y_text < Y_bg
               ? S_norm * R_scale
               : S_rev * R_scale;
-    // clamp minimum contrast then offset
-    const S_apc = Math.abs(C) < P_out ? 0 : C > 0 ? C - W_offset : C + W_offset;
-    // scale to 100
-    return S_apc * 100;
+    return scaleContrast(C);
 };
 
+export default (text, bg) => {
+    // parse input colors
+    text = new Color(text);
+    bg = new Color(bg);
+    // if text color has alpha, blend against background
+    if (text.alpha() < 1) {
+        text = mix(bg, text, text.alpha(), 'rgb');
+    }
+    const l_text = lum(...text.rgb());
+    const l_bg = lum(...bg.rgb());
+
+    return apcaContrast(l_text, l_bg);
+};
+
+/**
+ * @param {number} r
+ * @param {number} g
+ * @param {number} b
+ * @returns {number}
+ */
 function lum(r, g, b) {
-    return (
-        0.2126729 * Math.pow(r / 255, 2.4) +
-        0.7151522 * Math.pow(g / 255, 2.4) +
-        0.072175 * Math.pow(b / 255, 2.4)
-    );
+    r = Math.pow(r / 255, 2.4);
+    g = Math.pow(g / 255, 2.4);
+    b = Math.pow(b / 255, 2.4);
+    return 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
 }

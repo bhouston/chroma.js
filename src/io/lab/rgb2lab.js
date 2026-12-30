@@ -8,19 +8,37 @@ const rgb2lab = (...args) => {
     return [L, a, b_, ...(rest.length > 0 && rest[0] < 1 ? [rest[0]] : [])];
 };
 
+/**
+ * The CIE f function.
+ *
+ * @param {number} t
+ * @param {number} kE
+ * @param {number} kK
+ * @returns {number}
+ */
+function rootOrLinear(t, kE, kK) {
+    return t > kE ? Math.pow(t, 1.0 / 3.0) : (kK * t + 16.0) / 116.0;
+}
+
 function xyz2lab(x, y, z) {
     const { Xn, Yn, Zn, kE, kK } = LAB_CONSTANTS;
     const xr = x / Xn;
     const yr = y / Yn;
     const zr = z / Zn;
 
-    const fx = xr > kE ? Math.pow(xr, 1.0 / 3.0) : (kK * xr + 16.0) / 116.0;
-    const fy = yr > kE ? Math.pow(yr, 1.0 / 3.0) : (kK * yr + 16.0) / 116.0;
-    const fz = zr > kE ? Math.pow(zr, 1.0 / 3.0) : (kK * zr + 16.0) / 116.0;
+    const fx = rootOrLinear(xr, kE, kK);
+    const fy = rootOrLinear(yr, kE, kK);
+    const fz = rootOrLinear(zr, kE, kK);
 
     return [116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz)];
 }
 
+/**
+ * The sRGB transfer function, encoded to linear. It is odd.
+ *
+ * @param {number} companded
+ * @returns {number}
+ */
 function gammaAdjustSRGB(companded) {
     const sign = Math.sign(companded);
     companded = Math.abs(companded);

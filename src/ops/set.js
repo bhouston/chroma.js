@@ -1,5 +1,5 @@
 import Color from '../Color.js';
-import { type } from '../utils/index.js';
+import { type, channelIndex } from '../utils/index.js';
 
 Color.prototype.set = function (mc, value, mutate = false) {
     const [mode, channel] = mc.split('.');
@@ -8,7 +8,7 @@ Color.prototype.set = function (mc, value, mutate = false) {
             ? this.rgba(false)
             : this[mode]();
     if (channel) {
-        const i = mode.indexOf(channel) - (mode.substr(0, 2) === 'ok' ? 2 : 0);
+        const i = channelIndex(mode, channel);
         if (i > -1) {
             if (type(value) == 'string') {
                 switch (value.charAt(0)) {

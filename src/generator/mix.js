@@ -1,4 +1,5 @@
 import Color from '../Color.js';
+import { lerp } from '../utils/index.js';
 import interpolator from '../interpolator/index.js';
 
 export default (col1, col2, f = 0.5, ...rest) => {
@@ -13,6 +14,6 @@ export default (col1, col2, f = 0.5, ...rest) => {
     col1 = new Color(col1);
     col2 = new Color(col2);
     return interpolator[mode](col1, col2, f).alpha(
-        col1.alpha() + f * (col2.alpha() - col1.alpha())
+        lerp(col1.alpha(), col2.alpha(), f)
     );
 };

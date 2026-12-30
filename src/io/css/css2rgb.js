@@ -4,7 +4,6 @@ import lch2rgb from '../lch/lch2rgb.js';
 import oklab2rgb from '../oklab/oklab2rgb.js';
 import oklch2rgb from '../oklch/oklch2rgb.js';
 import input from '../input.js';
-import limit from '../../utils/limit.js';
 import { getLabWhitePoint, setLabWhitePoint } from '../lab/lab-constants.js';
 
 // CSS rgb() channels are <number> or <percentage>, not only integers
@@ -72,25 +71,56 @@ const RE_OKLCH = new RegExp(
         '\\)$'
 );
 
-const { round } = Math;
-
+/**
+ * Round and clamp the color channels. The alpha channel stays the same.
+ *
+ * @param {readonly number[]} rgb
+ * @returns {number[]}
+ */
 const roundRGB = (rgb) => {
-    return rgb.map((v, i) => (i <= 2 ? limit(round(v), 0, 255) : v));
+    return rgb.map((v, i) =>
+        i <= 2 ? Math.min(Math.max(0, Math.round(v)), 255) : v
+    );
 };
 
+/**
+ * The value at a fraction of the range from min to max. A signed fraction
+ * runs from -1 to 1.
+ *
+ * @param {number} pct
+ * @param {number} min
+ * @param {number} max
+ * @param {boolean} signed
+ * @returns {number}
+ */
+const fractionToAbsolute = (pct, min, max, signed) =>
+    signed ? min + (pct + 1) * 0.5 * (max - min) : min + pct * (max - min);
+
+/**
+ * Read a CSS number or percentage. A number is the value itself.
+ *
+ * @param {string | number} pct
+ * @param {number} min
+ * @param {number} max
+ * @param {boolean} signed
+ * @returns {number}
+ */
 const percentToAbsolute = (pct, min = 0, max = 100, signed = false) => {
     if (typeof pct === 'string' && pct.endsWith('%')) {
-        pct = parseFloat(pct.substring(0, pct.length - 1)) / 100;
-        if (signed) {
-            // signed percentages are in the range -100% to 100%
-            pct = min + (pct + 1) * 0.5 * (max - min);
-        } else {
-            pct = min + pct * (max - min);
-        }
+        const fraction = parseFloat(pct.substring(0, pct.length - 1)) / 100;
+        // signed percentages are in the range -100% to 100%
+        return fractionToAbsolute(fraction, min, max, signed);
     }
     return +pct;
 };
 
+/**
+ * Replace the CSS keyword none.
+ *
+ * @param {string} v
+ * @param {string} noneValue
+ * @returns {string}
+ */
 const noneToValue = (v, noneValue) => {
     return v === 'none' ? noneValue : v;
 };

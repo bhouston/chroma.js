@@ -1,5 +1,23 @@
-import { unpack, last, limit } from '../../utils/index.js';
+import { unpack, last } from '../../utils/index.js';
 const { round } = Math;
+
+/**
+ * Join three bytes to a 24-bit number.
+ *
+ * @param {uint8} r
+ * @param {uint8} g
+ * @param {uint8} b
+ * @returns {number}
+ */
+const joinBytes = (r, g, b) => (r << 16) | (g << 8) | b;
+
+/**
+ * The alpha channel as a byte.
+ *
+ * @param {number} a
+ * @returns {number}
+ */
+const alphaByte = (a) => Math.round(Math.min(Math.max(0, a), 1) * 255);
 
 const rgb2hex = (...args) => {
     let [r, g, b, a] = unpack(args, 'rgba');
@@ -11,10 +29,10 @@ const rgb2hex = (...args) => {
     r = round(r);
     g = round(g);
     b = round(b);
-    const u = (r << 16) | (g << 8) | b;
+    const u = joinBytes(r, g, b);
     let str = '000000' + u.toString(16); //#.toUpperCase();
     str = str.substr(str.length - 6);
-    let hxa = '0' + round(limit(a) * 255).toString(16);
+    let hxa = '0' + alphaByte(a).toString(16);
     hxa = hxa.substr(hxa.length - 2);
     switch (mode.toLowerCase()) {
         case 'rgba':

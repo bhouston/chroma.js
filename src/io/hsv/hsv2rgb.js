@@ -1,5 +1,37 @@
-import { unpack } from '../../utils/index.js';
-const { floor } = Math;
+import { unpack, wrapHue } from '../../utils/index.js';
+
+/**
+ * The RGB channels, 0 to 255, of a color with a hue in degrees.
+ *
+ * @param {number} h
+ * @param {number} s
+ * @param {number} v
+ * @returns {readonly number[]}
+ */
+const hsvToRgb = (h, s, v) => {
+    v *= 255;
+    h /= 60;
+    const i = Math.floor(h);
+    const f = h - i;
+    const p = v * (1 - s);
+    const q = v * (1 - s * f);
+    const t = v * (1 - s * (1 - f));
+    switch (i) {
+        case 0:
+            return [v, t, p];
+        case 1:
+            return [q, v, p];
+        case 2:
+            return [p, v, t];
+        case 3:
+            return [p, q, v];
+        case 4:
+            return [t, p, v];
+        case 5:
+            return [v, p, q];
+    }
+    return [];
+};
 
 const hsv2rgb = (...args) => {
     args = unpack(args, 'hsva');
@@ -7,41 +39,10 @@ const hsv2rgb = (...args) => {
     // achromatic colors have a powerless (NaN) hue; treat it as 0
     if (Number.isNaN(h)) h = 0;
     let r, g, b;
-    v *= 255;
     if (s === 0) {
-        r = g = b = v;
+        r = g = b = v * 255;
     } else {
-        if (h === 360) h = 0;
-        if (h > 360) h -= 360;
-        if (h < 0) h += 360;
-        h /= 60;
-
-        const i = floor(h);
-        const f = h - i;
-        const p = v * (1 - s);
-        const q = v * (1 - s * f);
-        const t = v * (1 - s * (1 - f));
-
-        switch (i) {
-            case 0:
-                [r, g, b] = [v, t, p];
-                break;
-            case 1:
-                [r, g, b] = [q, v, p];
-                break;
-            case 2:
-                [r, g, b] = [p, v, t];
-                break;
-            case 3:
-                [r, g, b] = [p, q, v];
-                break;
-            case 4:
-                [r, g, b] = [t, p, v];
-                break;
-            case 5:
-                [r, g, b] = [v, p, q];
-                break;
-        }
+        [r, g, b] = hsvToRgb(wrapHue(h), s, v);
     }
     return [r, g, b, args.length > 3 ? args[3] : 1];
 };

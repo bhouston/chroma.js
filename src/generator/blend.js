@@ -46,20 +46,61 @@ const each = (f) => (c0, c1) => {
     return out;
 };
 
+/**
+ * The top channel hides the bottom one.
+ *
+ * @param {uint8} a
+ * @returns {number}
+ */
 const normal = (a) => a;
+/**
+ * @param {uint8} a
+ * @param {uint8} b
+ * @returns {number}
+ */
 const multiply = (a, b) => (a * b) / 255;
+/**
+ * @param {uint8} a
+ * @param {uint8} b
+ * @returns {number}
+ */
 const darken = (a, b) => (a > b ? b : a);
+/**
+ * @param {uint8} a
+ * @param {uint8} b
+ * @returns {number}
+ */
 const lighten = (a, b) => (a > b ? a : b);
+/**
+ * @param {uint8} a
+ * @param {uint8} b
+ * @returns {number}
+ */
 const screen = (a, b) => 255 * (1 - (1 - a / 255) * (1 - b / 255));
+/**
+ * @param {uint8} a
+ * @param {uint8} b
+ * @returns {number}
+ */
 const overlay = (a, b) =>
     b < 128 ? (2 * a * b) / 255 : 255 * (1 - 2 * (1 - a / 255) * (1 - b / 255));
+/**
+ * @param {uint8} a
+ * @param {uint8} b
+ * @returns {number}
+ */
 const burn = (a, b) =>
     b === 255 ? 255 : 255 * (1 - (1 - b / 255) / (a / 255));
+/**
+ * @param {uint8} a
+ * @param {uint8} b
+ * @returns {number}
+ */
 const dodge = (a, b) => {
     if (b === 0) return 0;
     if (a === 255) return 255;
-    a = (255 * (b / 255)) / (1 - a / 255);
-    return a > 255 ? 255 : a;
+    const dodged = (255 * (b / 255)) / (1 - a / 255);
+    return dodged > 255 ? 255 : dodged;
 };
 
 // # add = (a,b) ->

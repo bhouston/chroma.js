@@ -1,6 +1,5 @@
 import Color from '../Color.js';
 import { type } from '../utils/index.js';
-const { pow } = Math;
 
 const EPS = 1e-7;
 const MAX_ITER = 20;
@@ -39,6 +38,12 @@ Color.prototype.luminance = function (lum, mode = 'rgb') {
     return rgb2luminance(...this._rgb.slice(0, 3));
 };
 
+/**
+ * @param {number} r
+ * @param {number} g
+ * @param {number} b
+ * @returns {number}
+ */
 const rgb2luminance = (r, g, b) => {
     // relative luminance
     // see http://www.w3.org/TR/2008/REC-WCAG20-20081211/#relativeluminancedef
@@ -48,7 +53,14 @@ const rgb2luminance = (r, g, b) => {
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
+/**
+ * The linear light, 0 to 1, of a channel from 0 to 255.
+ *
+ * @param {number} x
+ * @returns {number}
+ */
 const luminance_x = (x) => {
     x /= 255;
-    return x <= 0.03928 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4);
+    if (x <= 0.03928) return x / 12.92;
+    return Math.pow((x + 0.055) / 1.055, 2.4);
 };

@@ -2,20 +2,32 @@
 // interpolates between a set of colors uzing a bezier spline
 //
 
-// @requires utils lab
+// requires utils lab
 import Color from '../Color.js';
 import '../io/lab/index.js';
 import scale from './scale.js';
+import { lerp } from '../utils/index.js';
+
+/**
+ * The row of the pascal triangle that follows a row.
+ *
+ * @param {readonly number[]} row
+ * @returns {number[]}
+ */
+function nextBinomRow(row) {
+    /** @type {number[]} */
+    const newrow = [1];
+    for (let j = 1; j <= row.length; j++) {
+        newrow.push((j < row.length ? row[j] : 0) + row[j - 1]);
+    }
+    return newrow;
+}
 
 // nth row of the pascal triangle
 const binom_row = function (n) {
     let row = [1, 1];
     for (let i = 1; i < n; i++) {
-        let newrow = [1];
-        for (let j = 1; j <= row.length; j++) {
-            newrow[j] = (row[j] || 0) + row[j - 1];
-        }
-        row = newrow;
+        row = nextBinomRow(row);
     }
     return row;
 };
@@ -27,7 +39,7 @@ const bezier = function (colors) {
         // linear interpolation
         [lab0, lab1] = colors.map((c) => c.lab());
         I = function (t) {
-            const lab = [0, 1, 2].map((i) => lab0[i] + t * (lab1[i] - lab0[i]));
+            const lab = [0, 1, 2].map((i) => lerp(lab0[i], lab1[i], t));
             return new Color(lab, 'lab');
         };
     } else if (colors.length === 3) {

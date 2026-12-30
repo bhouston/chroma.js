@@ -1,6 +1,14 @@
 import Color from '../Color.js';
 import '../ops/luminance.js';
 
+/**
+ * @param {number} l1 relative luminance of the first color
+ * @param {number} l2 relative luminance of the second color
+ * @returns {number}
+ */
+const contrastRatio = (l1, l2) =>
+    l1 > l2 ? (l1 + 0.05) / (l2 + 0.05) : (l2 + 0.05) / (l1 + 0.05);
+
 export default (a, b) => {
     // WCAG contrast ratio
     // see http://www.w3.org/TR/2008/REC-WCAG20-20081211/#contrast-ratiodef
@@ -8,5 +16,5 @@ export default (a, b) => {
     b = new Color(b);
     const l1 = a.luminance();
     const l2 = b.luminance();
-    return l1 > l2 ? (l1 + 0.05) / (l2 + 0.05) : (l2 + 0.05) / (l1 + 0.05);
+    return contrastRatio(l1, l2);
 };
