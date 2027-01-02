@@ -82,7 +82,7 @@
     "prettier": "^3.7.1",
     "rollup": "^4.53.3",
     "rollup-plugin-license": "^3.6.0",
-    "verifyscript": "0.0.24",
+    "verifyscript": "0.0.26",
     "vitest": "^4.0.14"
   },
   "publishConfig": {
